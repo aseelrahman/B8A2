@@ -22,4 +22,17 @@ export const validationSignup = (body: any) => {
   return { name, email, password, role };
 };
 
+export const validationLogin = (body: any) => {
+  const { email, password } = body ?? {};
+  const errors: TErrorDetail[] = [];
 
+  if (typeof email !== "string" || !email.includes("@"))
+    errors.push({ field: "email", message: "Valid email is required" });
+
+  if (typeof password !== "string" || !password)
+    errors.push({ field: "password", message: "Password is required" });
+
+  if (errors.length) throw new AppError(400, "Validation Error", errors);
+
+  return { email, password };
+};

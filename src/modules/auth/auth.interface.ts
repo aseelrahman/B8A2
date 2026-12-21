@@ -4,3 +4,8 @@ export interface TUser {
   password: string;
   role?: string;
 }
+
+export interface TLoginUser {
+  email: string;
+  password: string;
+}
