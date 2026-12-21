@@ -1,6 +1,7 @@
 import express, { type Express, type Request, type Response } from "express";
 import globalErrorHandler from "./middleware/error.middleware";
 import notFound from "./middleware/notFound";
+import authRoute from "./modules/auth/auth.route";
 
 const app: Express = express();
 
@@ -13,6 +14,8 @@ app.get("/", (req: Request, res: Response) => {
     author: "Aseel Rahman",
   });
 });
+
+app.use("/api/v1/auth", authRoute);
 
 // 404 Error handler
 app.use(notFound);
