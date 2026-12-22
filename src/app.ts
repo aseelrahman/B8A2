@@ -2,6 +2,7 @@ import express, { type Express, type Request, type Response } from "express";
 import globalErrorHandler from "./middleware/error.middleware";
 import notFound from "./middleware/notFound";
 import authRoute from "./modules/auth/auth.route";
+import eventRoute from "./modules/event/event.route";
 
 const app: Express = express();
 
@@ -16,6 +17,7 @@ app.get("/", (req: Request, res: Response) => {
 });
 
 app.use("/api/v1/auth", authRoute);
+app.use("/api/v1/events", eventRoute);
 
 // 404 Error handler
 app.use(notFound);
