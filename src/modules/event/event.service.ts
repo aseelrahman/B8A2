@@ -1,4 +1,5 @@
 import { pool } from "../../config/db";
+import AppError from "../../utils/AppError";
 import type { TEvent } from "./event.interface";
 
 const createEventIntoDB = async (payload: TEvent, organizerId: number) => {
@@ -38,7 +39,28 @@ const getAllEventsFromDB = async (search: string) => {
   return result.rows;
 };
 
+const getSingleEventFromDB = async (id: number) => {
+  const result = await pool.query(
+    `
+        SELECT e.id, e.title, e.description, e.category, e.date, e.location, e.total_seats, e.available_seats, e.price, e.organizer_id,
+        json_build_object('id', u.id, 'name', u.name, 'email', u.email) AS organizer,
+        e.created_at, e.updated_at
+        FROM events e
+        JOIN users u ON u.id = e.organizer_id
+        WHERE e.id = $1
+        `,
+    [id],
+  );
+
+  if (!result.rows.length) {
+    throw new AppError(404, "Event not found");
+  }
+
+  return result.rows[0];
+};
+
 export const eventService = {
   createEventIntoDB,
   getAllEventsFromDB,
+  getSingleEventFromDB,
 };

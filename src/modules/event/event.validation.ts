@@ -44,3 +44,15 @@ export const validationCreateEvent = (body: any): TEvent => {
 
   return { title, description, category, date: new Date(date), location, total_seats, price };
 };
+
+export const validateEventId = (value: unknown): number => {
+  const id = Number(value);
+
+  if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
+    throw new AppError(400, "Validation Error", [
+      { field: "id", message: "Invalid id" },
+    ]);
+  }
+
+  return id;
+};
