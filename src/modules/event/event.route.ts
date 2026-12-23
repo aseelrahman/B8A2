@@ -13,5 +13,8 @@ router.get("/", eventController.getAllEvents);
 //get single event
 router.get("/:id", eventController.getSingleEvent);
 
+//update event
+router.patch("/:id", auth, eventController.updateEvent);
+
 const eventRoute = router;
 export default eventRoute;

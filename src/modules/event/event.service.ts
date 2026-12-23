@@ -59,8 +59,58 @@ const getSingleEventFromDB = async (id: number) => {
   return result.rows[0];
 };
 
+const updateEventIntoDB = async (
+  id: number,
+  userId: number,
+  payload: Partial<TEvent>,
+) => {
+  const { title, description, category, date, location, total_seats, price } =
+    payload;
+
+  const found = await pool.query(
+    `
+        SELECT * FROM events WHERE id = $1    
+        `,
+    [id],
+  );
+  const event = found.rows[0];
+
+  if (!event) {
+    throw new AppError(404, "Event not found");
+  }
+  if (event.organizer_id !== userId) {
+    throw new AppError(403, "Forbidden");
+  }
+
+  const result = await pool.query(
+    `
+        UPDATE events
+        SET title = COALESCE($1, title),
+        description = COALESCE($2, description),
+        category = COALESCE($3, category),
+        date = COALESCE($4, date),
+        location = COALESCE($5, location),
+        total_seats = COALESCE($6, total_seats),
+        available_seats = available_seats + COALESCE($6, total_seats) - total_seats,
+        price = COALESCE($7, price),
+        updated_at = NOW()
+        WHERE id =$8
+        AND available_seats + COALESCE($6, total_seats) - total_seats >= 0
+        RETURNING *
+        `,
+    [title, description, category, date, location, total_seats, price, id],
+  );
+
+  if (!result.rows.length) {
+    throw new AppError(400, "Total seats cannot be less than tickets sold");
+  }
+
+  return result.rows[0];
+};
+
 export const eventService = {
   createEventIntoDB,
   getAllEventsFromDB,
   getSingleEventFromDB,
+  updateEventIntoDB,
 };
