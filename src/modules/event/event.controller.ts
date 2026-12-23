@@ -1,5 +1,9 @@
 import type { Request, Response } from "express";
-import { validateEventId, validationCreateEvent, validationUpdateEvent } from "./event.validation";
+import {
+  validateEventId,
+  validationCreateEvent,
+  validationUpdateEvent,
+} from "./event.validation";
 import { eventService } from "./event.service";
 import sendResponse from "../../utils/sendResponse";
 
@@ -48,9 +52,21 @@ const updateEvent = async (req: Request, res: Response) => {
     data: event,
   });
 };
+
+const deleteEvent = async (req: Request, res: Response) => {
+  const id = validateEventId(req.params.id);
+  const event = await eventService.deleteEventFromDB(id, req.user!.id);
+
+  sendResponse(res, {
+    statusCode: 200,
+    message: "Event deleted successfully",
+    data: event,
+  });
+};
 export const eventController = {
   createEvent,
   getAllEvents,
   getSingleEvent,
   updateEvent,
+  deleteEvent,
 };

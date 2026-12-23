@@ -108,9 +108,41 @@ const updateEventIntoDB = async (
   return result.rows[0];
 };
 
+const deleteEventFromDB = async (id: number, userId: number) => {
+  const found = await pool.query(
+    `
+        SELECT * FROM events WHERE id = $1
+        `,
+    [id],
+  );
+
+  const event = found.rows[0];
+
+  if (!event) {
+    throw new AppError(404, "Event not found");
+  }
+  if (event.organizer_id !== userId) {
+    throw new AppError(403, "Forbidden");
+  }
+
+  const result = await pool.query(
+    `
+        DELETE FROM events WHERE id = $1 AND available_seats = total_seats
+        RETURNING id
+        `,
+    [id],
+  );
+
+  if (!result.rows.length) {
+    throw new AppError(400, "Cannot delete an event with confirmed bookings");
+  }
+  return null;
+};
+
 export const eventService = {
   createEventIntoDB,
   getAllEventsFromDB,
   getSingleEventFromDB,
   updateEventIntoDB,
+  deleteEventFromDB,
 };
