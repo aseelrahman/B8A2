@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { validationCreateBooking } from "./booking.validation";
 import { bookingService } from "./booking.service";
 import sendResponse from "../../utils/sendResponse";
+import { validateEventId } from "../event/event.validation";
 
 const createBooking = async (req: Request, res: Response) => {
   const payload = validationCreateBooking(req.body);
@@ -27,7 +28,19 @@ const getMyBookings = async (req: Request, res: Response) => {
   });
 };
 
+const cancelBooking = async (req: Request, res: Response) => {
+  const id = validateEventId(req.params.id);
+  const booking = await bookingService.cancelBookingIntoDB(id, req.user!.id);
+
+  sendResponse(res, {
+    statusCode: 200,
+    message: "Booking cancelled successfully",
+    data: booking,
+  });
+};
+
 export const bookingController = {
   createBooking,
   getMyBookings,
+  cancelBooking,
 };
